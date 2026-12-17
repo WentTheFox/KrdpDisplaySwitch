@@ -1,0 +1,6 @@
+post_install() {
+    cat <<'MSG'
+==> Enable it for your user (this is what install.sh does, minus copying the files):
+      systemctl --user enable --now krdp-display-switch.service krdp-display-switch-start.timer
+MSG
+}

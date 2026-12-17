@@ -1,0 +1,28 @@
+# Maintainer: WentTheFox <mail@went.tf>
+# The signed package repository (WentTheFox/pacman-repo, https://pacman.went.tf) builds this file from the newest
+# vX.Y.Z tag and sets pkgver/pkgrel itself; release-please keeps pkgver here current (the marker on the pkgver line).
+pkgname=krdp-display-switch
+pkgver=0.1.0 # x-release-please-version
+pkgrel=1
+pkgdesc='Switches Plasma to a single 1080p display while an RDP client is connected to KRDP, and back afterwards'
+arch=(any)
+url='https://github.com/WentTheFox/KrdpDisplaySwitch'
+license=(Unlicense)
+depends=(bash jq iproute2 libkscreen krdp)
+makedepends=(git)
+install=krdp-display-switch.install
+source=("$pkgname::git+$url.git#tag=v$pkgver")
+sha256sums=('SKIP')
+
+package() {
+    cd "$pkgname"
+    install -Dm755 krdp-display-switch -t "$pkgdir/usr/bin"
+    install -Dm644 -t "$pkgdir/usr/lib/systemd/user" systemd/krdp-display-switch.service systemd/krdp-display-switch-start.timer
+    # install.sh puts the script in ~/.local/bin; a package installs to /usr/bin
+    sed -i 's|%h/\.local/bin/krdp-display-switch|/usr/bin/krdp-display-switch|g' "$pkgdir/usr/lib/systemd/user/krdp-display-switch.service"
+    if [ "$(grep -c '=/usr/bin/krdp-display-switch' "$pkgdir/usr/lib/systemd/user/krdp-display-switch.service")" != 2 ]; then
+        echo 'the unit path patch no longer matches: update the PKGBUILD' >&2; return 1
+    fi
+    install -Dm644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+    install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}
